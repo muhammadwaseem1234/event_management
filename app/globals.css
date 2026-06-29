@@ -6,6 +6,8 @@
    ============================================================ */
 
 :root {
+  color-scheme: dark;
+
   /* ── Linear Color Tokens ── */
   --color-canvas:              #010102;
   --color-surface-1:           #0f1011;
@@ -51,6 +53,31 @@
   --space-xxl: 48px;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* ── Linear Light Mode Color Tokens ── */
+  --color-canvas:              #ffffff;
+  --color-surface-1:           #f5f6f6;
+  --color-surface-2:           #f0f2f2;
+  --color-surface-3:           #e5e7e8;
+  --color-surface-4:           #dddfdf;
+
+  --color-hairline:            #e2e3e5;
+  --color-hairline-strong:     #c4c6ca;
+  --color-hairline-tertiary:   #b2b5ba;
+
+  --color-ink:                 #121212;
+  --color-ink-muted:           #34343a;
+  --color-ink-subtle:          #6a6e76;
+  --color-ink-tertiary:        #9a9fa7;
+
+  --color-primary:             #5e6ad2;
+  --color-primary-hover:       #4a56c0;
+  --color-primary-focus:       #5e69d1;
+  --color-primary-muted:       rgba(94, 106, 210, 0.1);
+}
+
 /* ============================================================
    RESET & BASE
    ============================================================ */
@@ -71,8 +98,6 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
-:root { color-scheme: dark; }
 
 /* ============================================================
    SCROLLBAR

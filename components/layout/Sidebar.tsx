@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -16,6 +16,8 @@ import {
   FolderOpen,
   Settings,
   Search,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -28,6 +30,19 @@ interface SidebarProps {
 export default function Sidebar({ projects, currentProjectId, onNewProject, onSearch }: SidebarProps) {
   const pathname = usePathname();
   const [spacesOpen, setSpacesOpen] = useState(true);
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+
+  useEffect(() => {
+    const activeTheme = document.documentElement.getAttribute('data-theme') as 'light' | 'dark' || 'dark';
+    setTheme(activeTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('theme', nextTheme);
+    setTheme(nextTheme);
+  };
 
   const NAV_ITEMS = [
     { label: 'Home',            href: '/',           icon: Home },
@@ -255,6 +270,10 @@ export default function Sidebar({ projects, currentProjectId, onNewProject, onSe
       <div style={{
         borderTop: '1px solid var(--color-hairline)',
         padding: '8px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
       }}>
         <Link
           href="/settings"
@@ -266,6 +285,7 @@ export default function Sidebar({ projects, currentProjectId, onNewProject, onSe
             fontSize: 12,
             textDecoration: 'none',
             transition: 'background 0.08s ease, color 0.08s ease',
+            flex: 1,
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.background = 'var(--color-surface-2)';
@@ -279,6 +299,33 @@ export default function Sidebar({ projects, currentProjectId, onNewProject, onSe
           <Settings size={13} />
           <span>Settings</span>
         </Link>
+        <button
+          onClick={toggleTheme}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 28,
+            height: 28,
+            borderRadius: 'var(--radius-sm)',
+            border: 'none',
+            background: 'transparent',
+            cursor: 'pointer',
+            color: 'var(--color-ink-tertiary)',
+            transition: 'background 0.08s ease, color 0.08s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--color-surface-2)';
+            e.currentTarget.style.color = 'var(--color-ink-subtle)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'transparent';
+            e.currentTarget.style.color = 'var(--color-ink-tertiary)';
+          }}
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+        </button>
       </div>
     </div>
   );

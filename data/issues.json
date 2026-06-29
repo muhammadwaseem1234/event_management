@@ -1,0 +1,254 @@
+[
+  {
+    "id": "mkt_1",
+    "projectId": "proj_1",
+    "identifier": "MKT-1",
+    "title": "The THREE FUNDAMENTAL PRINCIPLES - Ust Tasneem",
+    "description": "Weekly book reading Halaqah marketing reels and announcements.",
+    "status": "backlog",
+    "priority": "urgent",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-05-10",
+    "createdAt": "2026-06-29T10:00:00.000Z",
+    "order": 0
+  },
+  {
+    "id": "mkt_2",
+    "projectId": "proj_1",
+    "identifier": "MKT-2",
+    "title": "Recitation Classes - Ust Aafila Banu - 14 & 21 May",
+    "description": "Dawah posters and registration forms for recitation classes.",
+    "status": "backlog",
+    "priority": "medium",
+    "labels": [],
+    "assignees": [
+      "user_2"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-05-14",
+    "createdAt": "2026-06-29T10:02:00.000Z",
+    "order": 1
+  },
+  {
+    "id": "mkt_3",
+    "projectId": "proj_1",
+    "identifier": "MKT-3",
+    "title": "Eid Al Adha Arrangements",
+    "description": "Eid prayers scheduling announcements and volunteer sign-ups.",
+    "status": "todo",
+    "priority": "low",
+    "labels": [],
+    "assignees": [
+      "user_3"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-06-15",
+    "createdAt": "2026-06-29T10:04:00.000Z",
+    "order": 2
+  },
+  {
+    "id": "mkt_4",
+    "projectId": "proj_1",
+    "identifier": "MKT-4",
+    "title": "Tafseer Classes - Sh Saddam Nadwi - 2 & 16 May",
+    "description": "Semiannual Tafseer course promotions.",
+    "status": "done",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "Half yearly",
+    "dueDate": "2026-05-02",
+    "createdAt": "2026-06-29T10:06:00.000Z",
+    "order": 0
+  },
+  {
+    "id": "ops_3",
+    "projectId": "proj_2",
+    "identifier": "OPS-3",
+    "title": "Clear the balcony",
+    "description": "Sweep and arrange seating in the first floor balcony.",
+    "status": "routine",
+    "priority": "low",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-07-01",
+    "createdAt": "2026-06-29T11:04:00.000Z",
+    "order": 2
+  },
+  {
+    "id": "ops_4",
+    "projectId": "proj_2",
+    "identifier": "OPS-4",
+    "title": "Replace water filter",
+    "description": "Install new replacement cartridge in the central drinking fountain.",
+    "status": "routine",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "Weekly",
+    "dueDate": "2026-07-05",
+    "createdAt": "2026-06-29T11:06:00.000Z",
+    "order": 3
+  },
+  {
+    "id": "ops_5",
+    "projectId": "proj_2",
+    "identifier": "OPS-5",
+    "title": "Events Assignment",
+    "description": "Allocate volunteer squads for upcoming weekend Halaqah program.",
+    "status": "routine",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "Weekly",
+    "dueDate": "2026-07-04",
+    "createdAt": "2026-06-29T11:08:00.000Z",
+    "order": 4
+  },
+  {
+    "id": "ops_6",
+    "projectId": "proj_2",
+    "identifier": "OPS-6",
+    "title": "Curtain Wash",
+    "description": "Launder the partition curtains in the women's section.",
+    "status": "routine",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "Half yearly",
+    "dueDate": "2026-07-10",
+    "createdAt": "2026-06-29T11:10:00.000Z",
+    "order": 5
+  },
+  {
+    "id": "ops_7",
+    "projectId": "proj_2",
+    "identifier": "OPS-7",
+    "title": "Screen Wash",
+    "description": "Wipe down the projection screens in the overflow halls.",
+    "status": "routine",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "Half yearly",
+    "dueDate": "2026-07-12",
+    "createdAt": "2026-06-29T11:12:00.000Z",
+    "order": 6
+  },
+  {
+    "id": "ops_10",
+    "projectId": "proj_2",
+    "identifier": "OPS-10",
+    "title": "Reduce wuzu door closure speed",
+    "description": "Adjust the pneumatic closer to prevent slamming.",
+    "status": "todo",
+    "priority": "urgent",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-07-01",
+    "createdAt": "2026-06-29T11:18:00.000Z",
+    "order": 0
+  },
+  {
+    "id": "ops_11",
+    "projectId": "proj_2",
+    "identifier": "OPS-11",
+    "title": "Backup for Sound system",
+    "description": "Ensure secondary battery bank for the sound amplifier is charged and working.",
+    "status": "todo",
+    "priority": "urgent",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-07-02",
+    "createdAt": "2026-06-29T11:20:00.000Z",
+    "order": 1
+  },
+  {
+    "id": "ops_12",
+    "projectId": "proj_2",
+    "identifier": "OPS-12",
+    "title": "Send the mats to Lati masjid",
+    "description": "Transport surplus carpet mats to the sister community masjid.",
+    "status": "todo",
+    "priority": "high",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "routine": "One time",
+    "dueDate": "2026-07-03",
+    "createdAt": "2026-06-29T11:22:00.000Z",
+    "order": 2
+  },
+  {
+    "projectId": "proj_2",
+    "title": "Weekly cleaning",
+    "description": "",
+    "status": "routine",
+    "priority": "none",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "dueDate": "2026-07-03",
+    "order": 12,
+    "id": "issue_1782732594709",
+    "identifier": "OPS-13",
+    "createdAt": "2026-06-29T11:29:54.709Z"
+  },
+  {
+    "projectId": "proj_2",
+    "title": "Trash and water bottle clearance",
+    "description": "",
+    "status": "routine",
+    "priority": "medium",
+    "labels": [],
+    "assignees": [
+      "user_1"
+    ],
+    "dueDate": "2026-07-02",
+    "order": 11,
+    "id": "issue_1782732654747",
+    "identifier": "OPS-12",
+    "createdAt": "2026-06-29T11:30:54.747Z",
+    "routine": "Weekly"
+  },
+  {
+    "projectId": "proj_1",
+    "title": "Prepare Speaker",
+    "description": "",
+    "status": "todo",
+    "priority": "none",
+    "labels": [],
+    "assignees": [],
+    "order": 4,
+    "id": "issue_1782735154495",
+    "identifier": "MKT-5",
+    "createdAt": "2026-06-29T12:12:34.495Z",
+    "parentId": "mkt_3",
+    "routine": "One time"
+  }
+]

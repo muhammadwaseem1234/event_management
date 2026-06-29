@@ -1,0 +1,38 @@
+[
+  {
+    "id": "proj_1",
+    "name": "Marketing",
+    "identifier": "MKT",
+    "color": "#ea580c",
+    "emoji": "📢",
+    "description": "Event announcements, content scheduling, flyer designs, and social media posting.",
+    "createdAt": "2026-06-29T10:00:00.000Z"
+  },
+  {
+    "id": "proj_2",
+    "name": "Operations",
+    "identifier": "OPS",
+    "color": "#10b981",
+    "emoji": "🛠️",
+    "description": "Daily logistics, facilities checkups, cleanups, and routine updates.",
+    "createdAt": "2026-06-29T10:05:00.000Z"
+  },
+  {
+    "id": "proj_3",
+    "name": "Masjid Project",
+    "identifier": "PROJ",
+    "color": "#0284c7",
+    "emoji": "🕌",
+    "description": "Volunteers, crowd management, prayer timetables, and lecture schedules.",
+    "createdAt": "2026-06-29T10:10:00.000Z"
+  },
+  {
+    "id": "proj_4",
+    "name": "Dawah",
+    "identifier": "DAWAH",
+    "color": "#7b68ee",
+    "emoji": "📖",
+    "description": "Islamic classes coordination, speaker bookings, and video resources uploads.",
+    "createdAt": "2026-06-29T10:15:00.000Z"
+  }
+]

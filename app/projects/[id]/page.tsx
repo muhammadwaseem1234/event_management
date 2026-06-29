@@ -37,14 +37,19 @@ export default function ProjectPage() {
     deleteIssueLocal,
   } = useProject();
 
+  const activeProject = useMemo(() => {
+    return project || projects.find((p) => p.id === projectId) || projects[0];
+  }, [project, projects, projectId]);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [workflowOpen, setWorkflowOpen] = useState(false);
   const [editingIssue, setEditingIssue] = useState<Issue | null>(null);
+  
   const defaultStatusForProject = useMemo(() => {
-    if (project?.id === 'proj_2') return 'routine' as Status;
-    if (project?.id === 'proj_1') return 'backlog' as Status;
+    if (activeProject?.id === 'proj_2') return 'routine' as Status;
+    if (activeProject?.id === 'proj_1') return 'backlog' as Status;
     return 'todo' as Status;
-  }, [project]);
+  }, [activeProject]);
 
   const [defaultStatus, setDefaultStatus] = useState<Status>('todo');
 
@@ -112,22 +117,10 @@ export default function ProjectPage() {
     return result;
   }, [issues, selectedAssignee, selectedPriority, selectedLabel, sortBy]);
 
-  // Reports view data calculations
-  const reportStats = useMemo(() => {
-    const total = issues.length;
-    const completed = issues.filter((i) => i.status === 'done').length;
-    const inProgress = issues.filter((i) => i.status === 'in_progress').length;
-    const todo = issues.filter((i) => i.status === 'todo').length;
-    const backlog = issues.filter((i) => i.status === 'backlog').length;
+  const isInitialLoad = loading && projects.length === 0;
+  const isSwitchingProject = loading && (!project || project.id !== projectId);
 
-    const urgent = issues.filter((i) => i.priority === 'urgent').length;
-    const high = issues.filter((i) => i.priority === 'high').length;
-    const medium = issues.filter((i) => i.priority === 'medium').length;
-
-    return { total, completed, inProgress, todo, backlog, urgent, high, medium };
-  }, [issues]);
-
-  if (loading) {
+  if (isInitialLoad) {
     return (
       <div style={{ display: 'flex', height: '100vh', background: 'var(--color-canvas)' }}>
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -137,7 +130,7 @@ export default function ProjectPage() {
     );
   }
 
-  if (!project) return null;
+  if (!activeProject) return null;
 
   const NAV_TABS = [
     { label: 'Issues',   href: `/projects/${projectId}`,           icon: ListChecks },
@@ -156,31 +149,42 @@ export default function ProjectPage() {
         {/* Title row */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          padding: '12px 20px 0',
+          padding: '12px 16px 0',
         }}>
-          <span style={{ fontSize: 18 }}>{project.emoji}</span>
-          <h1 style={{
-            fontSize: 15,
-            fontWeight: 600,
-            color: 'var(--color-ink)',
-            letterSpacing: '-0.3px',
-          }}>
-            {project.name}
-          </h1>
-          <span style={{ fontSize: 11, color: 'var(--color-ink-tertiary)', marginLeft: 4 }} className="type-mono">
-            {project.identifier}
-          </span>
+          {isSwitchingProject ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 24, flex: 1 }}>
+              <div className="skeleton" style={{ width: 20, height: 20, borderRadius: '50%' }} />
+              <div className="skeleton" style={{ width: 140, height: 16 }} />
+              <div className="skeleton" style={{ width: 45, height: 12 }} />
+            </div>
+          ) : (
+            <>
+              <span style={{ fontSize: 18 }}>{activeProject.emoji}</span>
+              <h1 style={{
+                fontSize: 15,
+                fontWeight: 600,
+                color: 'var(--color-ink)',
+                letterSpacing: '-0.3px',
+              }}>
+                {activeProject.name}
+              </h1>
+              <span style={{ fontSize: 11, color: 'var(--color-ink-tertiary)', marginLeft: 4 }} className="type-mono">
+                {activeProject.identifier}
+              </span>
+            </>
+          )}
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
             {/* Event workflow creator */}
             <button
               className="btn btn-secondary btn-sm"
+              disabled={isSwitchingProject}
               onClick={() => setWorkflowOpen(true)}
               style={{ gap: 4, borderColor: 'rgba(94, 106, 210, 0.4)', background: 'var(--color-primary-muted)', color: 'var(--color-primary-hover)' }}
             >
               <Sparkles size={13} />
               <span>Event Workflow</span>
             </button>
-            <button className="btn btn-primary btn-sm" onClick={() => openCreate()} style={{ gap: 5, padding: '5px 12px' }}>
+            <button className="btn btn-primary btn-sm" onClick={() => openCreate()} disabled={isSwitchingProject} style={{ gap: 5, padding: '5px 12px' }}>
               <Plus size={13} />
               Add issue
             </button>
@@ -200,7 +204,7 @@ export default function ProjectPage() {
           })}
 
           {/* Filtering & Sorting controls */}
-          {(!isCycles && !isReports && !isTimeline && !isCalendar) && (
+          {(!isCycles && !isReports && !isTimeline && !isCalendar && !isSwitchingProject) && (
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
               {/* Filters Dropdown */}
               <DropdownWrapper
@@ -225,7 +229,7 @@ export default function ProjectPage() {
                       style={{ background: 'var(--color-surface-3)', border: '1px solid var(--color-hairline)', color: 'var(--color-ink-muted)', fontSize: 12, padding: '2px 6px', borderRadius: 4, width: '100%', outline: 'none' }}
                     >
                       <option value="all">Everyone</option>
-                      <option value="user_1">Aryaan Khan</option>
+                      <option value="user_1">Aryaan Abdullah</option>
                       <option value="user_2">Sarah Chen</option>
                       <option value="user_3">Marcus Li</option>
                     </select>
@@ -283,17 +287,31 @@ export default function ProjectPage() {
 
       {/* Content area */}
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        {isBoard ? (
+        {isSwitchingProject ? (
+          <div style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 36, borderBottom: '1px solid var(--color-hairline)' }}>
+                  <div className="skeleton" style={{ width: 14, height: 14, borderRadius: '50%' }} />
+                  <div className="skeleton" style={{ width: '40%', height: 12 }} />
+                  <div className="skeleton" style={{ width: 60, height: 12, marginLeft: 'auto' }} />
+                  <div className="skeleton" style={{ width: 80, height: 12 }} />
+                  <div className="skeleton" style={{ width: 70, height: 12 }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : isBoard ? (
           <IssueBoard
             issues={filteredAndSortedIssues}
-            project={project}
+            project={activeProject}
             onUpdate={updateIssueLocal}
             onEdit={openEdit}
             onAddIssue={openCreate}
           />
         ) : isCalendar ? (
           <MinimalistCalendar
-            project={project}
+            project={activeProject}
             issues={issues}
             onEditIssue={openEdit}
           />
@@ -316,7 +334,7 @@ export default function ProjectPage() {
           ) : (
             <IssueList
               issues={filteredAndSortedIssues}
-              project={project}
+              project={activeProject}
               onUpdate={updateIssueLocal}
               onDelete={deleteIssueLocal}
               onEdit={openEdit}
@@ -327,11 +345,11 @@ export default function ProjectPage() {
       </div>
 
       {/* Issue modal */}
-      {project && (
+      {activeProject && (
         <IssueModal
           open={modalOpen}
           onClose={() => { setModalOpen(false); setEditingIssue(null); }}
-          project={project}
+          project={activeProject}
           issue={editingIssue}
           defaultStatus={defaultStatus}
           onSave={handleSave}
@@ -339,11 +357,11 @@ export default function ProjectPage() {
       )}
 
       {/* Masjid Event Workflow Modal */}
-      {project && (
+      {activeProject && (
         <EventWorkflowModal
           open={workflowOpen}
           onClose={() => setWorkflowOpen(false)}
-          project={project}
+          project={activeProject}
           onCreateCampaign={async (eventTitle, eventDateString) => {
             const t0 = new Date(eventDateString);
             const formatDate = (d: Date) => d.toISOString().split('T')[0];

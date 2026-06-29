@@ -89,9 +89,35 @@ export default function MyIssuesPage() {
             </p>
           </div>
         ) : (
-          <div style={{ background: 'var(--color-surface-1)', borderBottom: '1px solid var(--color-hairline)' }}>
-            {myAssignedIssues.map((issue) => {
-              const proj = projects.find((p) => p.id === issue.projectId);
+          <div>
+            {/* Column headers */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '36px 1fr 110px 100px 90px 120px 130px 48px',
+              alignItems: 'center',
+              padding: '0 16px',
+              height: 36,
+              background: 'var(--color-surface-1)',
+              borderBottom: '1px solid var(--color-hairline)',
+              position: 'sticky',
+              top: 0,
+              zIndex: 10,
+            }}>
+              {['', 'Task', 'Assignee', 'Due Date', 'Priority', 'Routine', 'Status', ''].map((col, i) => (
+                <div key={i} style={{
+                  fontSize: 11,
+                  fontWeight: 500,
+                  color: 'var(--color-ink-tertiary)',
+                  letterSpacing: '0.3px',
+                  textTransform: i > 0 && i < 7 ? 'uppercase' : 'none',
+                }}>
+                  {col}
+                </div>
+              ))}
+            </div>
+            <div style={{ background: 'var(--color-surface-1)', borderBottom: '1px solid var(--color-hairline)' }}>
+              {myAssignedIssues.map((issue) => {
+                const proj = projects.find((p) => p.id === issue.projectId);
               if (!proj) return null;
               return (
                 <IssueRow

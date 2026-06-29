@@ -161,40 +161,20 @@ export default function IssueList({ issues, project, onUpdate, onDelete, onEdit,
 
                     return (
                       <div key={root.id}>
-                        <div style={{ position: 'relative' }}>
-                          {hasChildren && (
-                            <button
-                              onClick={(e) => toggleParent(e, root.id)}
-                              style={{
-                                position: 'absolute',
-                                left: 42,
-                                top: '50%',
-                                transform: 'translateY(-50%)',
-                                background: 'transparent',
-                                border: 'none',
-                                cursor: 'pointer',
-                                color: 'var(--color-ink-tertiary)',
-                                padding: 2,
-                                display: 'flex',
-                                zIndex: 5,
-                              }}
-                            >
-                              {isExpanded ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
-                            </button>
-                          )}
-                          <IssueRow
-                            issue={root}
-                            project={project}
-                            onUpdate={onUpdate}
-                            onDelete={onDelete}
-                            onEdit={onEdit}
-                          />
-                        </div>
+                        <IssueRow
+                          issue={root}
+                          project={project}
+                          onUpdate={onUpdate}
+                          onDelete={onDelete}
+                          onEdit={onEdit}
+                          hasChildren={hasChildren}
+                          isExpanded={isExpanded}
+                          onToggleExpand={() => setExpandedParents((prev) => ({ ...prev, [root.id]: !isExpanded }))}
+                        />
 
                         {hasChildren && isExpanded && (
                           <div style={{
-                            borderLeft: '1px solid var(--color-hairline)',
-                            marginLeft: 52,
+                            background: 'rgba(255, 255, 255, 0.015)',
                           }}>
                             {children.map((child) => (
                               <IssueRow
@@ -204,6 +184,7 @@ export default function IssueList({ issues, project, onUpdate, onDelete, onEdit,
                                 onUpdate={onUpdate}
                                 onDelete={onDelete}
                                 onEdit={onEdit}
+                                isSubtask
                               />
                             ))}
                           </div>

@@ -5,7 +5,7 @@ import { Issue, Project, Status } from '@/lib/types';
 import PriorityIcon from '@/components/ui/PriorityIcon';
 import Avatar from '@/components/ui/Avatar';
 import { PriorityPicker, StatusPicker, RoutinePicker } from '@/components/ui/Dropdown';
-import { Trash2, Calendar as CalendarIcon } from 'lucide-react';
+import { Trash2, Calendar as CalendarIcon, ChevronRight, ChevronDown, CornerDownRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 const SAMPLE_USERS: Record<string, string> = {
@@ -20,9 +20,23 @@ interface IssueRowProps {
   onUpdate: (id: string, data: Partial<Issue>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onEdit: (issue: Issue) => void;
+  isSubtask?: boolean;
+  hasChildren?: boolean;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
 }
 
-export default function IssueRow({ issue, project, onUpdate, onDelete, onEdit }: IssueRowProps) {
+export default function IssueRow({
+  issue,
+  project,
+  onUpdate,
+  onDelete,
+  onEdit,
+  isSubtask = false,
+  hasChildren = false,
+  isExpanded = false,
+  onToggleExpand,
+}: IssueRowProps) {
   const [hovered, setHovered] = useState(false);
   const isCompleted = issue.status === 'done';
 
@@ -82,8 +96,41 @@ export default function IssueRow({ issue, project, onUpdate, onDelete, onEdit }:
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
         paddingRight: 12,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        paddingLeft: isSubtask ? 24 : 0,
       }}>
-        {issue.title}
+        {isSubtask && (
+          <CornerDownRight size={12} style={{ color: 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+        )}
+        {hasChildren && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExpand?.();
+            }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--color-ink-subtle)',
+              padding: 2,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 4,
+              transition: 'background 0.08s ease',
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-surface-3)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+          >
+            {isExpanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
+          </button>
+        )}
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {issue.title}
+        </span>
       </div>
 
       {/* 3. Assignee */}

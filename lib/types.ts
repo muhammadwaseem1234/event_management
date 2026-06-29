@@ -26,9 +26,11 @@ export interface Issue {
   parentId?: string;
   cycleId?: string;
   routine?: string; // ClickUp Task Routine (e.g. One time, Weekly, Half yearly)
+  isEvent?: boolean; // If true, this issue acts as an Event parent
   createdAt: string;
   order: number;
 }
+
 
 export interface Cycle {
   id: string;

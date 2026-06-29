@@ -56,7 +56,7 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
   const selectedDateIssues = issuesByDate[selectedDateStr] || [];
 
   return (
-    <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+    <div style={{ flex: 1, display: 'flex', overflow: 'hidden', background: 'var(--color-canvas)' }}>
       {/* Left side: The monthly calendar grid */}
       <div style={{
         flex: 1,
@@ -111,14 +111,15 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
           ))}
         </div>
 
-        {/* Calendar grid */}
+        {/* Calendar grid — each row fills equally */}
         <div style={{
           flex: 1,
           display: 'grid',
           gridTemplateColumns: 'repeat(7, 1fr)',
-          gridTemplateRows: 'repeat(6, 1fr)',
+          gridAutoRows: '1fr',
           background: 'var(--color-hairline)',
           gap: '1px',
+          overflowY: 'auto',
         }}>
           {days.map((day, idx) => {
             const dateStr = format(day, 'yyyy-MM-dd');
@@ -133,11 +134,11 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
                 onClick={() => setSelectedDate(day)}
                 style={{
                   background: isSelected
-                    ? 'var(--color-surface-3)'
+                    ? 'rgba(94,106,210,0.08)'
                     : isToday
                       ? 'rgba(94, 106, 210, 0.04)'
                       : 'var(--color-surface-1)',
-                  padding: '8px',
+                  padding: '10px 8px 8px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 4,
@@ -184,23 +185,24 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
                   marginTop: 2,
                 }}>
                   {dayIssues.slice(0, 3).map((issue) => {
-                    const isEvent = issue.title.includes('[T-0') || issue.title.includes('Event');
+                    const isEventIssue = issue.isEvent;
                     return (
                       <div
                         key={issue.id}
                         style={{
                           fontSize: 9,
-                          padding: '1px 4px',
+                          padding: '1px 5px',
                           borderRadius: 3,
-                          background: isEvent ? 'var(--color-primary-muted)' : 'var(--color-surface-3)',
-                          border: `1px solid ${isEvent ? 'rgba(94,106,210,0.3)' : 'var(--color-hairline)'}`,
-                          color: isEvent ? 'var(--color-primary-hover)' : 'var(--color-ink-subtle)',
+                          background: isEventIssue ? 'var(--color-primary-muted)' : 'var(--color-surface-3)',
+                          border: `1px solid ${isEventIssue ? 'rgba(94,106,210,0.3)' : 'var(--color-hairline)'}`,
+                          color: isEventIssue ? 'var(--color-primary-hover)' : 'var(--color-ink-subtle)',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
+                          fontWeight: isEventIssue ? 500 : 400,
                         }}
                       >
-                        {issue.title.replace(/\[T.*\]\s*/, '')}
+                        {isEventIssue ? '✦ ' : ''}{issue.title}
                       </div>
                     );
                   })}
@@ -218,15 +220,16 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
 
       {/* Right side: Detail drawer of selected day */}
       <div style={{
-        width: 320,
-        background: 'var(--color-canvas)',
+        width: 300,
+        background: 'var(--color-surface-1)',
+        borderLeft: '1px solid var(--color-hairline)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
         flexShrink: 0,
       }}>
         {selectedDate ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 16, gap: 14 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '20px 20px 16px', gap: 14 }}>
             <div>
               <span className="type-eyebrow" style={{ color: 'var(--color-ink-tertiary)' }}>Selected Day</span>
               <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-ink)', marginTop: 4 }}>
@@ -249,7 +252,7 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
                 </div>
               ) : (
                 selectedDateIssues.map((issue) => {
-                  const isEvent = issue.title.includes('[T-');
+                  const isEventIssue = issue.isEvent;
                   return (
                     <div
                       key={issue.id}
@@ -261,14 +264,17 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 6,
-                        borderColor: isEvent ? 'rgba(94, 106, 210, 0.3)' : 'var(--color-hairline)',
-                        background: isEvent ? 'var(--color-primary-muted)' : 'var(--color-surface-1)',
+                        borderColor: isEventIssue ? 'rgba(94, 106, 210, 0.4)' : 'var(--color-hairline)',
+                        background: isEventIssue ? 'var(--color-primary-muted)' : 'var(--color-surface-1)',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span className="type-mono" style={{ fontSize: 9, color: 'var(--color-ink-tertiary)' }}>
                           {issue.identifier}
                         </span>
+                        {isEventIssue && (
+                          <span style={{ fontSize: 9, color: 'var(--color-primary-hover)', fontWeight: 600 }}>✦ EVENT</span>
+                        )}
                         <div style={{ display: 'flex', gap: 4 }}>
                           <PriorityIcon priority={issue.priority} size={11} />
                           <StatusIcon status={issue.status} size={11} />
@@ -276,11 +282,11 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
                       </div>
                       <p style={{
                         fontSize: 12,
-                        color: isEvent ? 'var(--color-ink)' : 'var(--color-ink-muted)',
-                        fontWeight: isEvent ? 500 : 400,
+                        color: isEventIssue ? 'var(--color-ink)' : 'var(--color-ink-muted)',
+                        fontWeight: isEventIssue ? 600 : 400,
                         lineHeight: 1.3,
                       }}>
-                        {issue.title}
+                        {isEventIssue ? '✦ ' : ''}{issue.title}
                       </p>
                     </div>
                   );

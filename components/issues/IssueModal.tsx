@@ -4,15 +4,17 @@ import { useState, useEffect } from 'react';
 import { Issue, Project, Status, Priority, Cycle, DEFAULT_LABELS } from '@/lib/types';
 import Modal from '@/components/ui/Modal';
 import { PriorityPicker, StatusPicker } from '@/components/ui/Dropdown';
-import { Calendar, Tag, X, AlignLeft, Layers, ArrowUpRight } from 'lucide-react';
+import { Calendar, Tag, X, AlignLeft, Layers, Link2, Sparkles } from 'lucide-react';
 
 interface IssueModalProps {
   open: boolean;
   onClose: () => void;
   project: Project;
-  issue?: Issue | null;  // if set → edit mode
+  issue?: Issue | null;
   defaultStatus?: Status;
   onSave: (data: Partial<Issue>) => Promise<void>;
+  allIssues?: Issue[];
+  allProjects?: Project[];
 }
 
 export default function IssueModal({
@@ -22,6 +24,8 @@ export default function IssueModal({
   issue,
   defaultStatus = 'backlog',
   onSave,
+  allIssues = [],
+  allProjects = [],
 }: IssueModalProps) {
   const isEdit = !!issue;
 
@@ -35,26 +39,17 @@ export default function IssueModal({
   const [cycleId, setCycleId] = useState('');
   const [parentId, setParentId] = useState('');
   const [routine, setRoutine] = useState('One time');
+  const [isEvent, setIsEvent] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [cycles, setCycles] = useState<Cycle[]>([]);
-  const [projectIssues, setProjectIssues] = useState<Issue[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    async function loadFormOptions() {
-      try {
-        const [cyclesRes, issuesRes] = await Promise.all([
-          fetch(`/api/cycles?projectId=${project.id}`),
-          fetch(`/api/issues?projectId=${project.id}`),
-        ]);
-        if (cyclesRes.ok) setCycles(await cyclesRes.json());
-        if (issuesRes.ok) setProjectIssues(await issuesRes.json());
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    loadFormOptions();
+    fetch(`/api/cycles?projectId=${project.id}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setCycles)
+      .catch(console.error);
   }, [open, project.id]);
 
   useEffect(() => {
@@ -70,6 +65,7 @@ export default function IssueModal({
       setCycleId(issue.cycleId || '');
       setParentId(issue.parentId || '');
       setRoutine(issue.routine || 'One time');
+      setIsEvent(issue.isEvent || false);
     } else {
       setTitle('');
       setDescription('');
@@ -81,6 +77,7 @@ export default function IssueModal({
       setCycleId('');
       setParentId('');
       setRoutine('One time');
+      setIsEvent(false);
     }
   }, [open, issue, defaultStatus]);
 
@@ -100,6 +97,7 @@ export default function IssueModal({
         cycleId: cycleId || undefined,
         parentId: parentId || undefined,
         routine: routine || undefined,
+        isEvent,
       });
       onClose();
     } finally {
@@ -111,34 +109,82 @@ export default function IssueModal({
     setLabels((prev) => prev.includes(name) ? prev.filter((l) => l !== name) : [...prev, name]);
   }
 
-  // Filter out self as potential parent
-  const parentCandidates = projectIssues.filter((i) => !issue || i.id !== issue.id);
+  // All events across all spaces — for linking tasks to events
+  const allEvents = allIssues.filter((i) => i.isEvent && (!issue || i.id !== issue.id));
+
+  // Helper: get project name for display
+  const getProjectName = (projectId: string) => {
+    const p = allProjects.find((proj) => proj.id === projectId);
+    return p ? `${p.emoji} ${p.name}` : projectId;
+  };
 
   return (
     <Modal open={open} onClose={onClose} width={600}>
       <form onSubmit={handleSubmit}>
-        {/* Identifier + Status bar */}
+        {/* Header: identifier + isEvent toggle + status/priority */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          padding: '12px 16px 8px',
+          padding: '12px 16px 10px',
           borderBottom: '1px solid var(--color-hairline)',
         }}>
           <span className="type-mono" style={{ color: 'var(--color-ink-tertiary)', fontSize: 11 }}>
             {isEdit ? issue!.identifier : `${project.identifier}-?`}
           </span>
+
+          {/* Is Event toggle */}
+          <button
+            type="button"
+            onClick={() => setIsEvent((v) => !v)}
+            title="Mark as Event (can be linked to tasks from any space)"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '3px 8px',
+              borderRadius: 'var(--radius-pill)',
+              fontSize: 11,
+              fontWeight: 500,
+              cursor: 'pointer',
+              border: `1px solid ${isEvent ? 'rgba(94,106,210,0.5)' : 'var(--color-hairline)'}`,
+              background: isEvent ? 'var(--color-primary-muted)' : 'var(--color-surface-2)',
+              color: isEvent ? 'var(--color-primary-hover)' : 'var(--color-ink-tertiary)',
+              transition: 'all 0.12s ease',
+            }}
+          >
+            <Sparkles size={10} />
+            Event
+          </button>
+
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
             <StatusPicker value={status} onChange={setStatus} showLabel />
             <PriorityPicker value={priority} onChange={setPriority} showLabel />
           </div>
         </div>
 
+        {/* If Event — accent banner */}
+        {isEvent && (
+          <div style={{
+            padding: '8px 16px',
+            background: 'var(--color-primary-muted)',
+            borderBottom: '1px solid rgba(94,106,210,0.2)',
+            fontSize: 12,
+            color: 'var(--color-primary-hover)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+          }}>
+            <Sparkles size={12} />
+            This issue will be an <strong>Event</strong> — tasks from any space can be linked to it.
+          </div>
+        )}
+
         {/* Title */}
         <div style={{ padding: '12px 16px 0' }}>
           <input
             className="input"
-            placeholder="Issue title"
+            placeholder={isEvent ? 'Event title (e.g. Eid Al Adha 2026)' : 'Issue title'}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             autoFocus
@@ -178,9 +224,9 @@ export default function IssueModal({
           />
         </div>
 
-        {/* Attributes: Date + Cycle + Parent */}
+        {/* Attributes grid */}
         <div style={{
-          padding: '8px 16px',
+          padding: '10px 16px',
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: '12px 20px',
@@ -190,59 +236,36 @@ export default function IssueModal({
         }}>
           {/* Start Date */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Calendar size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
-            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70 }}>Start Date</span>
+            <Calendar size={13} style={{ color: 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Start Date</span>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-ink-muted)',
-                fontSize: 12,
-                fontFamily: 'inherit',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--color-ink-muted)', fontSize: 12, fontFamily: 'inherit', outline: 'none', cursor: 'pointer' }}
             />
           </div>
 
           {/* Due Date */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Calendar size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
-            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70 }}>Due Date</span>
+            <Calendar size={13} style={{ color: 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Due Date</span>
             <input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-ink-muted)',
-                fontSize: 12,
-                fontFamily: 'inherit',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--color-ink-muted)', fontSize: 12, fontFamily: 'inherit', outline: 'none', cursor: 'pointer' }}
             />
           </div>
 
-          {/* Cycle Picker */}
+          {/* Cycle */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Layers size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
-            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70 }}>Cycle</span>
+            <Layers size={13} style={{ color: 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Cycle</span>
             <select
               value={cycleId}
               onChange={(e) => setCycleId(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-ink-muted)',
-                fontSize: 12,
-                outline: 'none',
-                cursor: 'pointer',
-              }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--color-ink-muted)', fontSize: 12, outline: 'none', cursor: 'pointer' }}
             >
               <option value="">No Cycle</option>
               {cycles.map((c) => (
@@ -251,56 +274,59 @@ export default function IssueModal({
             </select>
           </div>
 
-          {/* Parent Issue Picker */}
+          {/* Routine */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ArrowUpRight size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
-            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70 }}>Parent</span>
-            <select
-              value={parentId}
-              onChange={(e) => setParentId(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-ink-muted)',
-                fontSize: 12,
-                outline: 'none',
-                cursor: 'pointer',
-                maxWidth: 160,
-              }}
-            >
-              <option value="">No Parent</option>
-              {parentCandidates.map((i) => (
-                <option key={i.id} value={i.id}>{i.identifier} - {i.title.slice(0, 20)}…</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Routine Picker */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Layers size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
-            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70 }}>Routine</span>
+            <Layers size={13} style={{ color: 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Routine</span>
             <select
               value={routine}
               onChange={(e) => setRoutine(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-ink-muted)',
-                fontSize: 12,
-                outline: 'none',
-                cursor: 'pointer',
-                maxWidth: 160,
-              }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--color-ink-muted)', fontSize: 12, outline: 'none', cursor: 'pointer', maxWidth: 160 }}
             >
               <option value="One time">One time</option>
               <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
               <option value="Half yearly">Half yearly</option>
             </select>
           </div>
+
+          {/* Link to Event — only shown when NOT creating an event itself */}
+          {!isEvent && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, gridColumn: '1 / -1' }}>
+              <Link2 size={13} style={{ color: allEvents.length > 0 ? 'var(--color-primary)' : 'var(--color-ink-tertiary)', flexShrink: 0 }} />
+              <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Link to Event</span>
+              <select
+                value={parentId}
+                onChange={(e) => setParentId(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: parentId ? 'var(--color-primary-hover)' : 'var(--color-ink-muted)',
+                  fontSize: 12,
+                  outline: 'none',
+                  cursor: 'pointer',
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
+                <option value="">— No Event —</option>
+                {allEvents.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    ✦ {ev.title} ({getProjectName(ev.projectId)})
+                  </option>
+                ))}
+              </select>
+              {allEvents.length === 0 && (
+                <span style={{ fontSize: 11, color: 'var(--color-ink-tertiary)', fontStyle: 'italic' }}>
+                  No events yet — create one first
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Labels */}
-        <div style={{ padding: '12px 16px 12px' }}>
+        <div style={{ padding: '12px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Tag size={13} style={{ color: 'var(--color-ink-tertiary)' }} />
             <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)' }}>Labels</span>
@@ -342,8 +368,16 @@ export default function IssueModal({
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={saving || !title.trim()}>
-            {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create issue'}
+          <button
+            type="submit"
+            className="btn btn-primary btn-sm"
+            disabled={saving || !title.trim()}
+            style={isEvent ? {
+              background: 'var(--color-primary)',
+              boxShadow: '0 0 0 2px rgba(94,106,210,0.3)',
+            } : {}}
+          >
+            {saving ? 'Saving…' : isEdit ? 'Save changes' : isEvent ? '✦ Create Event' : 'Create issue'}
           </button>
         </div>
       </form>

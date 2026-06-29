@@ -150,7 +150,7 @@ function Column({ status, issues, onEdit, onAdd }: ColumnProps) {
   const cfg = STATUS_CONFIG[status];
   return (
     <div style={{
-      width: 280,
+      width: 272,
       flexShrink: 0,
       display: 'flex',
       flexDirection: 'column',
@@ -160,6 +160,7 @@ function Column({ status, issues, onEdit, onAdd }: ColumnProps) {
       borderRadius: 'var(--radius-lg)',
       overflow: 'hidden',
       maxHeight: '100%',
+      boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     }}>
       {/* Column header */}
       <div style={{
@@ -191,7 +192,7 @@ function Column({ status, issues, onEdit, onAdd }: ColumnProps) {
       </div>
 
       {/* Cards */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '8px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: 7 }}>
         <SortableContext items={issues.map((i) => i.id)} strategy={verticalListSortingStrategy}>
           {issues.map((issue) => (
             <KanbanCard key={issue.id} issue={issue} onEdit={onEdit} />
@@ -319,12 +320,13 @@ export default function IssueBoard({ issues, project, onUpdate, onEdit, onAddIss
     >
       <div style={{
         display: 'flex',
-        gap: 12,
-        padding: '16px 20px',
+        gap: 14,
+        padding: '16px 20px 20px',
         overflowX: 'auto',
         overflowY: 'hidden',
         height: '100%',
         alignItems: 'flex-start',
+        background: 'var(--color-canvas)',
       }}>
         {STATUS_ORDER.map((status) => (
           <Column

@@ -56,26 +56,30 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* ── Linear Light Mode Color Tokens ── */
-  --color-canvas:              #ffffff;
-  --color-surface-1:           #f5f6f6;
-  --color-surface-2:           #f0f2f2;
-  --color-surface-3:           #e5e7e8;
-  --color-surface-4:           #dddfdf;
+  /* ── Light Mode — higher contrast, less flat ── */
+  --color-canvas:              #f7f8f9;
+  --color-surface-1:           #ffffff;
+  --color-surface-2:           #eef0f2;
+  --color-surface-3:           #e2e5e8;
+  --color-surface-4:           #d5d9dd;
 
-  --color-hairline:            #e2e3e5;
-  --color-hairline-strong:     #c4c6ca;
-  --color-hairline-tertiary:   #b2b5ba;
+  --color-hairline:            #cbd0d6;
+  --color-hairline-strong:     #adb3bb;
+  --color-hairline-tertiary:   #96a0ab;
 
-  --color-ink:                 #121212;
-  --color-ink-muted:           #34343a;
-  --color-ink-subtle:          #6a6e76;
-  --color-ink-tertiary:        #9a9fa7;
+  --color-ink:                 #0c0d0e;
+  --color-ink-muted:           #1f2328;
+  --color-ink-subtle:          #4a5060;
+  --color-ink-tertiary:        #7a8290;
 
   --color-primary:             #5e6ad2;
   --color-primary-hover:       #4a56c0;
   --color-primary-focus:       #5e69d1;
-  --color-primary-muted:       rgba(94, 106, 210, 0.1);
+  --color-primary-muted:       rgba(94, 106, 210, 0.10);
+
+  --color-success:             #1e9e40;
+  --color-danger:              #d93232;
+  --color-warning:             #c96d20;
 }
 
 /* ============================================================
@@ -676,3 +680,43 @@ textarea.input { resize: vertical; min-height: 80px; }
   z-index: 99;
 }
 [data-tooltip]:hover::after { opacity: 1; }
+
+/* ============================================================
+   LIGHT MODE SPECIFIC OVERRIDES — Depth & Shadow
+   ============================================================ */
+:root[data-theme="light"] .sidebar {
+  box-shadow: 1px 0 0 var(--color-hairline), 2px 0 12px rgba(0,0,0,0.04);
+}
+
+:root[data-theme="light"] .card {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+:root[data-theme="light"] .card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+}
+
+:root[data-theme="light"] .modal {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.10);
+}
+
+:root[data-theme="light"] .dropdown {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+}
+
+:root[data-theme="light"] .kanban-card {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+}
+:root[data-theme="light"] .kanban-card:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06);
+}
+
+:root[data-theme="light"] .skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-2) 25%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}

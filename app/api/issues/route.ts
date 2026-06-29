@@ -19,7 +19,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const { projectId, title, status, priority, labels, assignees, dueDate, description, order } = body;
+  const {
+    projectId, title, status, priority, labels, assignees,
+    dueDate, startDate, description, order,
+    parentId, cycleId, routine, isEvent,
+  } = body;
   if (!projectId || !title) {
     return Response.json({ error: 'projectId and title are required' }, { status: 400 });
   }
@@ -32,6 +36,11 @@ export async function POST(request: Request) {
     labels: labels || [],
     assignees: assignees || [],
     dueDate,
+    startDate,
+    parentId,
+    cycleId,
+    routine,
+    isEvent: isEvent || false,
     order: order ?? 0,
   });
   return Response.json(issue, { status: 201 });

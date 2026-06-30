@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import RootShell from '@/components/layout/RootShell';
+import { UserProvider } from '@/components/providers/UserContext';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -31,12 +32,9 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {/*
-          RootShell is a Client Component that renders the sidebar persistently.
-          It never remounts when navigating — this prevents the black screen flash.
-          Each page's content is streamed into the {children} slot.
-        */}
-        <RootShell>{children}</RootShell>
+        <UserProvider>
+          <RootShell>{children}</RootShell>
+        </UserProvider>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Project } from '@/lib/types';
+import { useUser } from '@/components/providers/UserContext';
 import {
   ChevronDown,
   ChevronRight,
@@ -31,6 +32,8 @@ export default function Sidebar({ projects, currentProjectId, onNewProject, onSe
   const pathname = usePathname();
   const [spacesOpen, setSpacesOpen] = useState(true);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+
+  const { currentUser, users, setCurrentUserById } = useUser();
 
   useEffect(() => {
     const activeTheme = document.documentElement.getAttribute('data-theme') as 'light' | 'dark' || 'dark';
@@ -265,6 +268,62 @@ export default function Sidebar({ projects, currentProjectId, onNewProject, onSe
           )}
         </div>
       </div>
+
+      {/* ── Simulated Active User ── */}
+      {currentUser && (
+        <div style={{
+          borderTop: '1px solid var(--color-hairline)',
+          padding: '10px 12px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 6,
+          background: 'var(--color-surface-2)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 9, fontWeight: 600, color: 'var(--color-ink-tertiary)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+              Simulated Role
+            </span>
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
+            {/* User Avatar Circle */}
+            <div style={{
+              width: 24, height: 24, borderRadius: '50%',
+              background: currentUser.color || 'var(--color-primary)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 9, fontWeight: 700, color: '#fff',
+              flexShrink: 0,
+            }}>
+              {currentUser.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+              <select
+                value={currentUser.id}
+                onChange={(e) => setCurrentUserById(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--color-ink)',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  width: '100%',
+                  padding: 0,
+                  margin: 0,
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                {users.map((u) => (
+                  <option key={u.id} value={u.id} style={{ background: 'var(--color-surface-1)', color: 'var(--color-ink)' }}>
+                    {u.name} ({u.role.replace('_', ' ')})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Footer ── */}
       <div style={{

@@ -1,10 +1,52 @@
 import fs from 'fs';
 import path from 'path';
-import { Project, Issue, Cycle, Activity } from './types';
+import { Project, Issue, Cycle, Activity, User } from './types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const PROJECTS_FILE = path.join(DATA_DIR, 'projects.json');
 const ISSUES_FILE = path.join(DATA_DIR, 'issues.json');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+
+// Default users (seeded on first run)
+const DEFAULT_USERS: User[] = [
+  {
+    id: 'user_1',
+    name: 'Aryaan Abdullah',
+    email: 'aryaan@ecwc.org',
+    role: 'super_admin',
+    color: '#6475e8',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'user_2',
+    name: 'Sarah Chen',
+    email: 'sarah@ecwc.org',
+    role: 'admin',
+    color: '#27a644',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'user_3',
+    name: 'Marcus Li',
+    email: 'marcus@ecwc.org',
+    role: 'member',
+    color: '#e8813a',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'user_4',
+    name: 'Sana Khan',
+    email: 'sana@ecwc.org',
+    role: 'member',
+    color: '#9b6ac9',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+];
+
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -254,4 +296,54 @@ export function logActivity(activity: Omit<Activity, 'id' | 'createdAt'>): Activ
   activities.unshift(newActivity); // newest first
   writeActivities(activities.slice(0, 100)); // keep last 100
   return newActivity;
+}
+
+// ── Users ──────────────────────────────────────────────────────────
+export function readUsers(): User[] {
+  ensureDataDir();
+  if (!fs.existsSync(USERS_FILE)) {
+    // Seed default users on first run
+    fs.writeFileSync(USERS_FILE, JSON.stringify(DEFAULT_USERS, null, 2), 'utf-8');
+    return DEFAULT_USERS;
+  }
+  const raw = fs.readFileSync(USERS_FILE, 'utf-8');
+  return JSON.parse(raw) as User[];
+}
+
+export function writeUsers(users: User[]): void {
+  ensureDataDir();
+  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+}
+
+export function getUser(id: string): User | undefined {
+  return readUsers().find((u) => u.id === id);
+}
+
+export function createUser(user: Omit<User, 'id' | 'createdAt'>): User {
+  const users = readUsers();
+  const newUser: User = {
+    ...user,
+    id: `user_${Date.now()}`,
+    createdAt: new Date().toISOString(),
+  };
+  users.push(newUser);
+  writeUsers(users);
+  return newUser;
+}
+
+export function updateUser(id: string, updates: Partial<User>): User | null {
+  const users = readUsers();
+  const index = users.findIndex((u) => u.id === id);
+  if (index === -1) return null;
+  users[index] = { ...users[index], ...updates };
+  writeUsers(users);
+  return users[index];
+}
+
+export function deleteUser(id: string): boolean {
+  const users = readUsers();
+  const filtered = users.filter((u) => u.id !== id);
+  if (filtered.length === users.length) return false;
+  writeUsers(filtered);
+  return true;
 }

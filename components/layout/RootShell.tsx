@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Issue, Project } from '@/lib/types';
 import Sidebar from '@/components/layout/Sidebar';
+import PageTransition from '@/components/layout/PageTransition';
 import Modal from '@/components/ui/Modal';
 import StatusIcon from '@/components/ui/StatusIcon';
 import PriorityIcon from '@/components/ui/PriorityIcon';
@@ -107,7 +108,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
         onSearch={() => setSearchOpen(true)}
       />
 
-      {/* Main content area — only this region transitions */}
+      {/* Main content area — fades on navigation */}
       <main style={{
         flex: 1,
         display: 'flex',
@@ -115,11 +116,8 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
         overflow: 'hidden',
         minWidth: 0,
         background: 'var(--color-canvas)',
-        // Smooth content swap — no black flash
-        transition: 'none',
-        willChange: 'contents',
       }}>
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
 
       {/* Search modal */}

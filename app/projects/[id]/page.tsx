@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import { Issue, Status } from '@/lib/types';
 import { useProject } from './layout';
@@ -53,6 +53,12 @@ export default function ProjectPage() {
 
   const isBoard = pathname.endsWith('/board');
   const isCalendar = pathname.endsWith('/calendar');
+
+  // Load users for filter dropdown
+  const [teamUsers, setTeamUsers] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    fetch('/api/users').then((r) => r.ok ? r.json() : []).then(setTeamUsers).catch(() => {});
+  }, []);
 
   const handleSave = async (data: Partial<Issue>) => {
     if (editingIssue) {
@@ -155,7 +161,7 @@ export default function ProjectPage() {
         </div>
 
         {/* View tabs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '6px 20px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '6px 20px 10px' }}>
           {NAV_TABS.map(({ label, href, icon: Icon }) => {
             const active = pathname === href || (label === 'Issues' && pathname === `/projects/${projectId}`);
             return (
@@ -166,15 +172,22 @@ export default function ProjectPage() {
             );
           })}
 
-          {/* Filtering & Sorting — only on list/board */}
-          {(!isCalendar && !refreshing) && (
+          {/* Filtering & Sorting — on all views */}
+          {(!refreshing) && (
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
               <DropdownWrapper
                 align="right"
                 trigger={
-                  <button className="btn btn-ghost btn-sm" style={{ gap: 4, fontSize: 12 }}>
+                  <button className="btn btn-ghost btn-sm" style={{ gap: 4, fontSize: 12, position: 'relative' }}>
                     <Filter size={11} />
                     <span>Filter</span>
+                    {(selectedAssignee !== 'all' || selectedPriority !== 'all') && (
+                      <span style={{
+                        position: 'absolute', top: -2, right: -2,
+                        width: 8, height: 8, borderRadius: '50%',
+                        background: 'var(--color-primary)',
+                      }} />
+                    )}
                   </button>
                 }
               >
@@ -191,9 +204,9 @@ export default function ProjectPage() {
                       style={{ background: 'var(--color-surface-3)', border: '1px solid var(--color-hairline)', color: 'var(--color-ink-muted)', fontSize: 12, padding: '2px 6px', borderRadius: 4, width: '100%', outline: 'none' }}
                     >
                       <option value="all">Everyone</option>
-                      <option value="user_1">Aryaan Abdullah</option>
-                      <option value="user_2">Sarah Chen</option>
-                      <option value="user_3">Marcus Li</option>
+                      {teamUsers.map((u) => (
+                        <option key={u.id} value={u.id}>{u.name}</option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -279,7 +292,7 @@ export default function ProjectPage() {
         ) : isCalendar ? (
           <MinimalistCalendar
             project={activeProject}
-            issues={issues}
+            issues={filteredAndSortedIssues}
             onEditIssue={openEdit}
           />
         ) : filteredAndSortedIssues.length === 0 && !refreshing ? (

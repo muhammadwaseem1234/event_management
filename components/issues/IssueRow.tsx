@@ -8,11 +8,7 @@ import { PriorityPicker, StatusPicker, RoutinePicker } from '@/components/ui/Dro
 import { Trash2, Calendar as CalendarIcon, ChevronRight, ChevronDown, CornerDownRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
-const SAMPLE_USERS: Record<string, string> = {
-  user_1: 'Aryaan Abdullah',
-  user_2: 'Sarah Chen',
-  user_3: 'Marcus Li',
-};
+import { useUser } from '@/components/providers/UserContext';
 
 interface IssueRowProps {
   issue: Issue;
@@ -37,6 +33,7 @@ export default function IssueRow({
   isExpanded = false,
   onToggleExpand,
 }: IssueRowProps) {
+  const { users } = useUser();
   const [hovered, setHovered] = useState(false);
   const isCompleted = issue.status === 'done';
 
@@ -144,9 +141,10 @@ export default function IssueRow({
           }}>+</div>
         ) : (
           <div style={{ display: 'flex', gap: -2 }}>
-            {issue.assignees.slice(0, 2).map((uid) => (
-              <Avatar key={uid} name={SAMPLE_USERS[uid] ?? uid} size={20} />
-            ))}
+            {issue.assignees.slice(0, 2).map((uid) => {
+              const u = users.find((usr) => usr.id === uid);
+              return <Avatar key={uid} name={u ? u.name : uid} size={20} />;
+            })}
           </div>
         )}
       </div>

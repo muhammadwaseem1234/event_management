@@ -1,5 +1,18 @@
 export type Priority = 'urgent' | 'high' | 'medium' | 'low' | 'none';
 export type Status = 'backlog' | 'todo' | 'in_progress' | 'done' | 'cancelled' | 'routine' | 'planning' | 'speaker_confirmed' | 'material_ready';
+export type UserRole = 'super_admin' | 'admin' | 'member';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatar?: string;    // initials or URL
+  color: string;      // avatar bg color
+  isActive: boolean;
+  createdAt: string;
+  lastActiveAt?: string;
+}
 
 export interface Project {
   id: string;
@@ -20,7 +33,8 @@ export interface Issue {
   status: Status;
   priority: Priority;
   labels: string[];
-  assignees: string[];
+  assignees: string[];  // user IDs
+  assignedBy?: string;  // user ID of who assigned this task
   dueDate?: string;
   startDate?: string;
   parentId?: string;

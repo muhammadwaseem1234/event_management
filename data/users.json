@@ -1,0 +1,38 @@
+[
+  {
+    "id": "user_1",
+    "name": "Aryaan Abdullah",
+    "email": "aryaan@ecwc.org",
+    "role": "super_admin",
+    "color": "#6475e8",
+    "isActive": true,
+    "createdAt": "2026-06-30T05:01:35.171Z"
+  },
+  {
+    "id": "user_2",
+    "name": "Sarah Chen",
+    "email": "sarah@ecwc.org",
+    "role": "admin",
+    "color": "#27a644",
+    "isActive": true,
+    "createdAt": "2026-06-30T05:01:35.171Z"
+  },
+  {
+    "id": "user_3",
+    "name": "Marcus Li",
+    "email": "marcus@ecwc.org",
+    "role": "member",
+    "color": "#e8813a",
+    "isActive": true,
+    "createdAt": "2026-06-30T05:01:35.171Z"
+  },
+  {
+    "id": "user_4",
+    "name": "Sana Khan",
+    "email": "sana@ecwc.org",
+    "role": "member",
+    "color": "#9b6ac9",
+    "isActive": true,
+    "createdAt": "2026-06-30T05:01:35.171Z"
+  }
+]

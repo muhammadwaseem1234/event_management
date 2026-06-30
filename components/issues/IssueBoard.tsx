@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Issue, Project, Status, STATUS_CONFIG, DEFAULT_LABELS } from '@/lib/types';
+import { useUser } from '@/components/providers/UserContext';
 import StatusIcon from '@/components/ui/StatusIcon';
 import PriorityIcon from '@/components/ui/PriorityIcon';
 import Avatar from '@/components/ui/Avatar';
@@ -38,11 +39,7 @@ const STATUS_ORDER: Status[] = [
   'cancelled'
 ];
 
-const SAMPLE_USERS: Record<string, string> = {
-  user_1: 'Aryaan Abdullah',
-  user_2: 'Sarah Chen',
-  user_3: 'Marcus Li',
-};
+// Removed hardcoded SAMPLE_USERS
 
 // ── Kanban Card ──────────────────────────────────────────────
 interface KanbanCardProps {
@@ -52,6 +49,7 @@ interface KanbanCardProps {
 }
 
 function KanbanCard({ issue, onEdit, isDragOverlay = false }: KanbanCardProps) {
+  const { users } = useUser();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: issue.id,
     data: { type: 'issue', issue },
@@ -127,11 +125,14 @@ function KanbanCard({ issue, onEdit, isDragOverlay = false }: KanbanCardProps) {
           </span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex' }}>
-          {issue.assignees.slice(0, 2).map((uid) => (
-            <div key={uid} style={{ marginLeft: -4 }}>
-              <Avatar name={SAMPLE_USERS[uid] ?? uid} size={16} />
-            </div>
-          ))}
+          {issue.assignees.slice(0, 2).map((uid) => {
+            const u = users.find((usr) => usr.id === uid);
+            return (
+              <div key={uid} style={{ marginLeft: -4 }}>
+                <Avatar name={u ? u.name : uid} size={16} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

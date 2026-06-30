@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { Issue, Project, Cycle } from '@/lib/types';
+import { useUser } from '@/components/providers/UserContext';
 
 interface ProjectContextProps {
   project: Project | null;
@@ -32,6 +33,7 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
   const params = useParams();
   const projectId = params.id as string;
 
+  const { currentUser } = useUser();
   const [project, setProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -88,7 +90,12 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
     const res = await fetch('/api/issues', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, projectId: data.projectId || projectId, order: issues.length }),
+      body: JSON.stringify({
+        ...data,
+        projectId: data.projectId || projectId,
+        order: issues.length,
+        assignedBy: currentUser?.id,
+      }),
     });
     const newIssue = await res.json();
     if (!data.projectId || data.projectId === projectId) {
@@ -110,10 +117,23 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
   }, []);
 
   const deleteIssueLocal = useCallback(async (id: string) => {
+    const targetIssue = allIssues.find((i) => i.id === id);
+    if (!targetIssue) return;
+
+    const isSuperAdmin = currentUser?.role === 'super_admin';
+    const isAdmin = currentUser?.role === 'admin';
+    const isAssignedToMe = currentUser ? targetIssue.assignees.includes(currentUser.id) : false;
+    const isAssignedByMe = currentUser ? targetIssue.assignedBy === currentUser.id : false;
+
+    if (!isSuperAdmin && !isAdmin && !isAssignedToMe && !isAssignedByMe) {
+      alert("Permission Denied: Tasks can only be removed by the assignee, the person who assigned it, or an Admin/Super Admin.");
+      return;
+    }
+
     setIssues((prev) => prev.filter((i) => i.id !== id));
     setAllIssues((prev) => prev.filter((i) => i.id !== id));
-    await fetch(`/api/issues/${id}`, { method: 'DELETE' });
-  }, []);
+    await fetch(`/api/issues/${id}?requesterId=${currentUser?.id}`, { method: 'DELETE' });
+  }, [allIssues, currentUser]);
 
   const value = {
     project,

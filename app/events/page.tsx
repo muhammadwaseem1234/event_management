@@ -107,9 +107,6 @@ export default function EventsPage() {
         <h1 style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-ink)', letterSpacing: '-0.2px' }}>
           Events Calendar
         </h1>
-        <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)' }}>
-          — campaign workflow & team checklist tracker
-        </span>
       </div>
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
@@ -260,132 +257,106 @@ export default function EventsPage() {
           flexDirection: 'column',
           overflow: 'hidden',
           flexShrink: 0,
+          borderLeft: '1px solid var(--color-hairline)',
         }}>
           {selectedEvent ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-              {/* Event title */}
-              <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid var(--color-hairline)' }}>
+              {/* Event header */}
+              <div style={{ padding: '20px 20px 14px', borderBottom: '1px solid var(--color-hairline)', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <Sparkles size={11} style={{ color: 'var(--color-primary)' }} />
-                  <span style={{ fontSize: 10, fontWeight: 500, color: 'var(--color-primary)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-                    Campaign
-                  </span>
+                  <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--color-primary)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>✦ Event</span>
+                  <span className="type-mono" style={{ fontSize: 10, color: 'var(--color-ink-tertiary)', marginLeft: 'auto' }}>{selectedEvent.identifier}</span>
                 </div>
-                <h2 style={{
-                  fontSize: 15,
-                  fontWeight: 600,
-                  color: 'var(--color-ink)',
-                  lineHeight: 1.3,
-                  letterSpacing: '-0.3px',
-                }}>
-                  {selectedEvent.title.replace(/\[T.*?\]\s*/g, '')}
+                <h2 style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-ink)', lineHeight: 1.3, letterSpacing: '-0.3px' }}>
+                  {selectedEvent.title}
                 </h2>
                 {selectedEvent.dueDate && (
                   <p style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', marginTop: 6 }}>
-                    {format(parseISO(selectedEvent.dueDate), 'EEEE, d MMMM yyyy')}
+                    📅 {format(parseISO(selectedEvent.dueDate), 'EEEE, d MMMM yyyy')}
                   </p>
+                )}
+                {/* Progress summary */}
+                {relatedTasks.length > 0 && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
+                      <span style={{ fontSize: 11, color: 'var(--color-ink-subtle)' }}>Progress</span>
+                      <span style={{ fontSize: 11, color: 'var(--color-ink-tertiary)' }}>
+                        {relatedTasks.filter((t) => t.status === 'done').length} / {relatedTasks.length} done
+                      </span>
+                    </div>
+                    <div style={{ height: 3, background: 'var(--color-hairline)', borderRadius: 2, overflow: 'hidden' }}>
+                      <div style={{
+                        height: '100%', background: 'var(--color-primary)', borderRadius: 2,
+                        width: `${(relatedTasks.filter((t) => t.status === 'done').length / relatedTasks.length) * 100}%`,
+                        transition: 'width 0.3s ease',
+                      }} />
+                    </div>
+                  </div>
                 )}
               </div>
 
-              {/* Progress bar */}
-              <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--color-hairline)', flexShrink: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, color: 'var(--color-ink-tertiary)' }}>Campaign Progress</span>
-                  <span style={{ fontSize: 11, color: 'var(--color-ink-subtle)' }}>
-                    {relatedTasks.filter((t) => t.status === 'done').length}/{relatedTasks.length} done
-                  </span>
-                </div>
-                <div style={{ height: 3, background: 'var(--color-hairline)', borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{
-                    height: '100%',
-                    background: 'var(--color-primary)',
-                    borderRadius: 2,
-                    width: relatedTasks.length > 0
-                      ? `${(relatedTasks.filter((t) => t.status === 'done').length / relatedTasks.length) * 100}%`
-                      : '0%',
-                    transition: 'width 0.3s ease',
-                  }} />
-                </div>
-              </div>
-
-              {/* Checklist */}
+              {/* Linked tasks / issues */}
               <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {relatedTasks.map((task) => {
-                  const isDone = task.status === 'done';
-                  const tMatch = task.title.match(/\[(T[-+\d]+)\]/);
-                  const tTag = tMatch ? tMatch[1] : null;
-                  const cleanTitle = task.title.replace(/\[T.*?\]\s*/g, '');
-
-                  return (
-                    <div
-                      key={task.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: 10,
-                        padding: '10px 12px',
-                        background: 'var(--color-surface-2)',
-                        border: '1px solid var(--color-hairline)',
-                        borderRadius: 'var(--radius-md)',
-                        transition: 'border-color 0.08s ease',
-                      }}
-                    >
-                      {/* Checkbox */}
-                      <button
-                        onClick={() => handleToggleStatus(task.id, task.status)}
+                {relatedTasks.length === 0 ? (
+                  <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--color-ink-tertiary)', fontSize: 12 }}>
+                    No linked tasks yet.
+                  </div>
+                ) : (
+                  relatedTasks.map((task) => {
+                    const isDone = task.status === 'done';
+                    const proj = projects.find((p) => p.id === task.projectId);
+                    return (
+                      <div
+                        key={task.id}
                         style={{
-                          background: 'transparent', border: 'none', cursor: 'pointer',
-                          padding: 0, marginTop: 1, display: 'flex', flexShrink: 0,
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: 10,
+                          padding: '9px 12px',
+                          background: isDone ? 'var(--color-surface-2)' : 'var(--color-surface-1)',
+                          border: '1px solid var(--color-hairline)',
+                          borderRadius: 'var(--radius-md)',
+                          cursor: 'pointer',
+                          transition: 'background 0.1s',
                         }}
                       >
-                        {isDone ? (
-                          <div style={{
-                            width: 15, height: 15, borderRadius: '50%',
-                            background: 'var(--color-success)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          }}>
-                            <svg width={9} height={9} viewBox="0 0 9 9" fill="none">
-                              <path d="M1.5 4.5L3.5 6.5L7.5 2.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                          </div>
-                        ) : (
-                          <div style={{
-                            width: 15, height: 15, borderRadius: '50%',
-                            border: '1.5px solid var(--color-hairline-strong)',
-                          }} />
-                        )}
-                      </button>
-
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                          {tTag && (
-                            <span style={{
-                              fontSize: 9,
-                              fontWeight: 600,
-                              background: isDone ? 'rgba(39,166,68,0.12)' : 'var(--color-primary-muted)',
-                              color: isDone ? 'var(--color-success)' : 'var(--color-primary-hover)',
-                              padding: '1px 6px',
-                              borderRadius: 4,
-                              letterSpacing: '0.3px',
-                              textTransform: 'uppercase',
-                              fontFamily: 'monospace',
-                            }}>
-                              {tTag}
-                            </span>
+                        {/* Toggle */}
+                        <button
+                          onClick={() => handleToggleStatus(task.id, task.status)}
+                          style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginTop: 1, flexShrink: 0 }}
+                        >
+                          {isDone ? (
+                            <div style={{ width: 15, height: 15, borderRadius: '50%', background: 'var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <svg width={9} height={9} viewBox="0 0 9 9" fill="none"><path d="M1.5 4.5L3.5 6.5L7.5 2.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                            </div>
+                          ) : (
+                            <div style={{ width: 15, height: 15, borderRadius: '50%', border: '1.5px solid var(--color-hairline-strong)' }} />
                           )}
+                        </button>
+
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                            <span className="type-mono" style={{ fontSize: 9, color: 'var(--color-ink-tertiary)', flexShrink: 0 }}>{task.identifier}</span>
+                            {proj && (
+                              <span style={{ fontSize: 9, color: 'var(--color-ink-tertiary)' }}>{proj.emoji} {proj.name}</span>
+                            )}
+                          </div>
+                          <p style={{
+                            fontSize: 12,
+                            color: isDone ? 'var(--color-ink-tertiary)' : 'var(--color-ink-muted)',
+                            textDecoration: isDone ? 'line-through' : 'none',
+                            lineHeight: 1.4,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}>
+                            {task.title}
+                          </p>
                         </div>
-                        <p style={{
-                          fontSize: 12,
-                          color: isDone ? 'var(--color-ink-tertiary)' : 'var(--color-ink-muted)',
-                          textDecoration: isDone ? 'line-through' : 'none',
-                          lineHeight: 1.4,
-                        }}>
-                          {cleanTitle}
-                        </p>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
           ) : (
@@ -393,7 +364,7 @@ export default function EventsPage() {
               <div>
                 <CalendarIcon size={28} style={{ color: 'var(--color-ink-tertiary)', opacity: 0.4, margin: '0 auto 12px' }} />
                 <p style={{ fontSize: 13, color: 'var(--color-ink-tertiary)' }}>
-                  Click any event on the calendar to see its campaign checklist.
+                  Click an event on the calendar to view linked issues.
                 </p>
               </div>
             </div>

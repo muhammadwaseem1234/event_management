@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { Issue, Project, Status, Priority, Cycle, DEFAULT_LABELS } from '@/lib/types';
 import Modal from '@/components/ui/Modal';
 import { PriorityPicker, StatusPicker } from '@/components/ui/Dropdown';
-import { Calendar, Tag, X, AlignLeft, Layers, Link2, Sparkles } from 'lucide-react';
+import { Calendar, Tag, X, AlignLeft, Layers, Link2, Sparkles, User } from 'lucide-react';
+import { User as UserType } from '@/lib/types';
 
 interface IssueModalProps {
   open: boolean;
@@ -40,7 +41,9 @@ export default function IssueModal({
   const [parentId, setParentId] = useState('');
   const [routine, setRoutine] = useState('One time');
   const [isEvent, setIsEvent] = useState(false);
+  const [assignees, setAssignees] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [teamUsers, setTeamUsers] = useState<UserType[]>([]);
 
   const [cycles, setCycles] = useState<Cycle[]>([]);
 
@@ -49,6 +52,11 @@ export default function IssueModal({
     fetch(`/api/cycles?projectId=${project.id}`)
       .then((r) => r.ok ? r.json() : [])
       .then(setCycles)
+      .catch(console.error);
+
+    fetch('/api/users')
+      .then((r) => r.ok ? r.json() : [])
+      .then(setTeamUsers)
       .catch(console.error);
   }, [open, project.id]);
 
@@ -66,6 +74,7 @@ export default function IssueModal({
       setParentId(issue.parentId || '');
       setRoutine(issue.routine || 'One time');
       setIsEvent(issue.isEvent || false);
+      setAssignees(issue.assignees || []);
     } else {
       setTitle('');
       setDescription('');
@@ -78,6 +87,7 @@ export default function IssueModal({
       setParentId('');
       setRoutine('One time');
       setIsEvent(false);
+      setAssignees([]);
     }
   }, [open, issue, defaultStatus]);
 
@@ -98,6 +108,7 @@ export default function IssueModal({
         parentId: parentId || undefined,
         routine: routine || undefined,
         isEvent,
+        assignees,
       });
       onClose();
     } finally {
@@ -323,6 +334,51 @@ export default function IssueModal({
               )}
             </div>
           )}
+
+          {/* Assignees selector list */}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, gridColumn: '1 / -1', marginTop: 4 }}>
+            <User size={13} style={{ color: 'var(--color-ink-tertiary)', marginTop: 2, flexShrink: 0 }} />
+            <span style={{ fontSize: 12, color: 'var(--color-ink-tertiary)', width: 70, flexShrink: 0 }}>Assignees</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, flex: 1 }}>
+              {teamUsers.map((u) => {
+                const assigned = assignees.includes(u.id);
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => {
+                      setAssignees((prev) =>
+                        prev.includes(u.id) ? prev.filter((id) => id !== u.id) : [...prev, u.id]
+                      );
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '3px 8px',
+                      borderRadius: 12,
+                      fontSize: 11,
+                      border: `1px solid ${assigned ? 'var(--color-primary-hover)' : 'var(--color-hairline)'}`,
+                      background: assigned ? 'var(--color-primary-muted)' : 'var(--color-surface-2)',
+                      color: assigned ? 'var(--color-ink)' : 'var(--color-ink-subtle)',
+                      cursor: 'pointer',
+                      transition: 'all 0.08s ease',
+                    }}
+                  >
+                    <div style={{
+                      width: 12, height: 12, borderRadius: '50%',
+                      background: u.color || 'var(--color-primary)',
+                      fontSize: 6, fontWeight: 700,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff'
+                    }}>
+                      {u.name[0].toUpperCase()}
+                    </div>
+                    {u.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Labels */}

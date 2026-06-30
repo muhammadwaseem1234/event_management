@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Issue, Project, Status, STATUS_CONFIG } from '@/lib/types';
-import AppShell from '@/components/layout/AppShell';
 import {
   format,
   startOfMonth,
@@ -93,7 +92,7 @@ export default function EventsPage() {
   }
 
   return (
-    <AppShell projects={projects} allIssues={allIssues}>
+    <>
       {/* Page header */}
       <div style={{
         borderBottom: '1px solid var(--color-hairline)',
@@ -149,10 +148,10 @@ export default function EventsPage() {
             </div>
           </div>
 
-          {/* Day-of-week labels */}
+          {/* Day-of-week labels — equal columns */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(7, 1fr)',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
             borderBottom: '1px solid var(--color-hairline)',
             background: 'var(--color-surface-1)',
             flexShrink: 0,
@@ -170,11 +169,11 @@ export default function EventsPage() {
             ))}
           </div>
 
-          {/* Day cells grid */}
+          {/* Day cells grid — equal columns, equal rows */}
           <div style={{
             flex: 1,
             display: 'grid',
-            gridTemplateColumns: 'repeat(7, 1fr)',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
             gridAutoRows: '1fr',
             background: 'var(--color-hairline)',
             gap: '1px',
@@ -401,6 +400,6 @@ export default function EventsPage() {
           )}
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

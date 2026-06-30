@@ -8,30 +8,31 @@
 :root {
   color-scheme: dark;
 
-  /* ── Linear Color Tokens ── */
-  --color-canvas:              #010102;
-  --color-surface-1:           #0f1011;
-  --color-surface-2:           #141516;
-  --color-surface-3:           #18191a;
-  --color-surface-4:           #191a1b;
+  /* ── Dark Mode — deep, rich, high contrast ── */
+  --color-canvas:              #080809;
+  --color-surface-1:           #0e0f10;
+  --color-surface-2:           #161718;
+  --color-surface-3:           #1c1d1f;
+  --color-surface-4:           #222325;
 
-  --color-hairline:            #23252a;
-  --color-hairline-strong:     #34343a;
-  --color-hairline-tertiary:   #3e3e44;
+  --color-hairline:            #2a2c31;
+  --color-hairline-strong:     #3d3f45;
+  --color-hairline-tertiary:   #4f5158;
 
-  --color-ink:                 #f7f8f8;
-  --color-ink-muted:           #d0d6e0;
-  --color-ink-subtle:          #8a8f98;
-  --color-ink-tertiary:        #62666d;
+  /* Ink — near-white with readable steps */
+  --color-ink:                 #f2f3f5;
+  --color-ink-muted:           #c8d0de;
+  --color-ink-subtle:          #8b92a0;
+  --color-ink-tertiary:        #5c6270;
 
-  --color-primary:             #5e6ad2;
-  --color-primary-hover:       #828fff;
+  --color-primary:             #6475e8;
+  --color-primary-hover:       #8ea0ff;
   --color-primary-focus:       #5e69d1;
-  --color-primary-muted:       rgba(94, 106, 210, 0.12);
+  --color-primary-muted:       rgba(100, 117, 232, 0.15);
 
-  --color-success:             #27a644;
-  --color-danger:              #e54d4d;
-  --color-warning:             #e8813a;
+  --color-success:             #2db84e;
+  --color-danger:              #f05252;
+  --color-warning:             #f09236;
 
   /* ── Radius (Linear spec) ── */
   --radius-xs:   4px;
@@ -56,30 +57,31 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* ── Light Mode — higher contrast, less flat ── */
-  --color-canvas:              #f7f8f9;
+  /* ── Light Mode — crisp white on light-grey, strong contrast ── */
+  --color-canvas:              #f0f2f5;
   --color-surface-1:           #ffffff;
-  --color-surface-2:           #eef0f2;
-  --color-surface-3:           #e2e5e8;
-  --color-surface-4:           #d5d9dd;
+  --color-surface-2:           #f5f6f8;
+  --color-surface-3:           #e8eaee;
+  --color-surface-4:           #dde0e6;
 
-  --color-hairline:            #cbd0d6;
-  --color-hairline-strong:     #adb3bb;
-  --color-hairline-tertiary:   #96a0ab;
+  --color-hairline:            #c0c6d0;
+  --color-hairline-strong:     #a0a8b4;
+  --color-hairline-tertiary:   #8891a0;
 
-  --color-ink:                 #0c0d0e;
-  --color-ink-muted:           #1f2328;
-  --color-ink-subtle:          #4a5060;
-  --color-ink-tertiary:        #7a8290;
+  /* Ink — near-black with readable steps */
+  --color-ink:                 #080a0d;
+  --color-ink-muted:           #1c2230;
+  --color-ink-subtle:          #3d4556;
+  --color-ink-tertiary:        #6b7588;
 
-  --color-primary:             #5e6ad2;
-  --color-primary-hover:       #4a56c0;
+  --color-primary:             #4d5ec7;
+  --color-primary-hover:       #3a4aac;
   --color-primary-focus:       #5e69d1;
-  --color-primary-muted:       rgba(94, 106, 210, 0.10);
+  --color-primary-muted:       rgba(77, 94, 199, 0.10);
 
-  --color-success:             #1e9e40;
-  --color-danger:              #d93232;
-  --color-warning:             #c96d20;
+  --color-success:             #187d34;
+  --color-danger:              #cc2828;
+  --color-warning:             #b05e10;
 }
 
 /* ============================================================

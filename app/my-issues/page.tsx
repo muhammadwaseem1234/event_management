@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Issue, Project } from '@/lib/types';
-import AppShell from '@/components/layout/AppShell';
 import IssueRow from '@/components/issues/IssueRow';
 import { ListChecks } from 'lucide-react';
 
@@ -57,7 +56,7 @@ export default function MyIssuesPage() {
   const COL_HEADERS = ['', 'Task', 'Assignee', 'Due Date', 'Priority', 'Routine', 'Status', ''];
 
   return (
-    <AppShell projects={projects} allIssues={allIssues}>
+    <>
       {/* Header */}
       <div style={{
         borderBottom: '1px solid var(--color-hairline)',
@@ -135,6 +134,6 @@ export default function MyIssuesPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

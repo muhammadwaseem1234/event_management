@@ -7,6 +7,18 @@
     "issueId": "mkt_3",
     "issueIdentifier": "MKT-3",
     "action": "update_status",
+    "details": "updated fields: title, description, status, priority, labels, dueDate, routine, isEvent",
+    "id": "act_1782743067784_2hg1",
+    "createdAt": "2026-06-29T14:24:27.784Z"
+  },
+  {
+    "userId": "user_1",
+    "userName": "Aryaan Khan",
+    "projectId": "proj_1",
+    "projectName": "Marketing",
+    "issueId": "mkt_3",
+    "issueIdentifier": "MKT-3",
+    "action": "update_status",
     "details": "updated status to todo",
     "id": "act_1782735696257_1t5d",
     "createdAt": "2026-06-29T12:21:36.257Z"

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { Activity, Project, Issue } from '@/lib/types';
-import AppShell from '@/components/layout/AppShell';
 import { Inbox, Calendar, User, ArrowUpRight, MessageSquare, AlertCircle } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -48,7 +47,7 @@ export default function InboxPage() {
   }
 
   return (
-    <AppShell projects={projects} allIssues={allIssues}>
+    <>
       {/* Header */}
       <div style={{
         borderBottom: '1px solid var(--color-hairline)',
@@ -134,6 +133,6 @@ export default function InboxPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

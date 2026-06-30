@@ -48,7 +48,8 @@
     "routine": "One time",
     "dueDate": "2026-06-15",
     "createdAt": "2026-06-29T10:04:00.000Z",
-    "order": 2
+    "order": 2,
+    "isEvent": false
   },
   {
     "id": "mkt_4",

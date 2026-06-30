@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import { Issue, Status } from '@/lib/types';
 import { useProject } from './layout';
-import AppShell from '@/components/layout/AppShell';
 import IssueList from '@/components/issues/IssueList';
 import IssueBoard from '@/components/issues/IssueBoard';
 import MinimalistCalendar from '@/components/issues/MinimalistCalendar';
@@ -116,7 +115,7 @@ export default function ProjectPage() {
   ];
 
   return (
-    <AppShell projects={projects} currentProjectId={projectId} allIssues={allIssues}>
+    <>
       {/* Project header */}
       <div style={{
         borderBottom: '1px solid var(--color-hairline)',
@@ -322,6 +321,6 @@ export default function ProjectPage() {
           allProjects={projects}
         />
       )}
-    </AppShell>
+    </>
   );
 }

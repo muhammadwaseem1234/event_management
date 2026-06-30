@@ -96,7 +96,7 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
         {/* Days of week header */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
           borderBottom: '1px solid var(--color-hairline)',
           background: 'var(--color-surface-2)',
           height: 28,
@@ -115,7 +115,7 @@ export default function MinimalistCalendar({ project, issues, onEditIssue }: Min
         <div style={{
           flex: 1,
           display: 'grid',
-          gridTemplateColumns: 'repeat(7, 1fr)',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
           gridAutoRows: '1fr',
           background: 'var(--color-hairline)',
           gap: '1px',
